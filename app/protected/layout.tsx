@@ -1,55 +1,59 @@
-import { DeployButton } from "@/components/deploy-button";
-import { EnvVarWarning } from "@/components/env-var-warning";
-import { AuthButton } from "@/components/auth-button";
-import { ThemeSwitcher } from "@/components/theme-switcher";
-import { hasEnvVars } from "@/lib/utils";
-import Link from "next/link";
-import { Suspense } from "react";
+import Link from 'next/link'
+import { Home, List, Plus } from 'lucide-react'
+import { LogoutButton } from '@/components/logout-button'
+import { FoodItemsProvider } from '@/lib/mock/food-store'
 
+/**
+ * 보호 라우트 공통 레이아웃
+ * 헤더(로고 + 로그아웃 버튼) + 메인 콘텐츠 + 하단 탭 내비게이션
+ * 모바일 퍼스트 (375px 기준)
+ */
 export default function ProtectedLayout({
   children,
 }: {
-  children: React.ReactNode;
+  children: React.ReactNode
 }) {
   return (
-    <main className="min-h-screen flex flex-col items-center">
-      <div className="flex-1 w-full flex flex-col gap-20 items-center">
-        <nav className="w-full flex justify-center border-b border-b-foreground/10 h-16">
-          <div className="w-full max-w-5xl flex justify-between items-center p-3 px-5 text-sm">
-            <div className="flex gap-5 items-center font-semibold">
-              <Link href={"/"}>Next.js Supabase Starter</Link>
-              <div className="flex items-center gap-2">
-                <DeployButton />
-              </div>
-            </div>
-            {!hasEnvVars ? (
-              <EnvVarWarning />
-            ) : (
-              <Suspense>
-                <AuthButton />
-              </Suspense>
-            )}
-          </div>
-        </nav>
-        <div className="flex-1 flex flex-col gap-20 max-w-5xl p-5">
-          {children}
-        </div>
+    <div className="min-h-screen flex flex-col">
+      {/* 헤더: 로고 + 로그아웃 버튼 */}
+      <header className="fixed top-0 left-0 right-0 z-50 h-14 border-b bg-background flex items-center justify-between px-4">
+        <Link href="/protected" className="font-bold text-lg">
+          냉장고 로그
+        </Link>
+        <LogoutButton />
+      </header>
 
-        <footer className="w-full flex items-center justify-center border-t mx-auto text-center text-xs gap-8 py-16">
-          <p>
-            Powered by{" "}
-            <a
-              href="https://supabase.com/?utm_source=create-next-app&utm_medium=template&utm_term=nextjs"
-              target="_blank"
-              className="font-bold hover:underline"
-              rel="noreferrer"
-            >
-              Supabase
-            </a>
-          </p>
-          <ThemeSwitcher />
-        </footer>
-      </div>
-    </main>
-  );
+      {/* 메인 콘텐츠: 헤더(56px) + 하단 탭(64px) 공간 확보 */}
+      <main className="flex-1 pt-14 pb-16">
+        <FoodItemsProvider>
+          {children}
+        </FoodItemsProvider>
+      </main>
+
+      {/* 하단 탭 내비게이션: 홈 / 목록 / 추가 */}
+      <nav className="fixed bottom-0 left-0 right-0 z-50 h-16 border-t bg-background flex items-center justify-around">
+        <Link
+          href="/protected"
+          className="flex flex-col items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <Home size={20} />
+          <span>홈</span>
+        </Link>
+        <Link
+          href="/protected/items"
+          className="flex flex-col items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <List size={20} />
+          <span>목록</span>
+        </Link>
+        <Link
+          href="/protected/items/new"
+          className="flex flex-col items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <Plus size={20} />
+          <span>추가</span>
+        </Link>
+      </nav>
+    </div>
+  )
 }
